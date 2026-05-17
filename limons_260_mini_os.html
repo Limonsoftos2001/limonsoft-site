@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Limons 260 OS</title>
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  overflow:hidden;
+  background:#008080;
+}
+
+#boot{
+  position:fixed;inset:0;background:black;color:lime;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:9999;
+}
+#bootBar{width:300px;height:10px;border:1px solid lime;margin-top:20px}
+#bootFill{height:100%;width:0%;background:lime}
+
+#shutdownScreen{
+  position:fixed;inset:0;background:black;color:white;
+  display:none;justify-content:center;align-items:center;flex-direction:column;z-index:9999;
+}
+#powerOnBtn{padding:10px 20px;background:green;color:white;border:none;cursor:pointer}
+
+#desktop{width:100vw;height:100vh;display:none;position:relative;}
+
+#taskbar{
+  position:fixed;bottom:0;left:0;right:0;height:40px;
+  background:#c0c0c0;display:flex;align-items:center;padding:0 5px;
+}
+#startBtn{background:#ddd;padding:5px 10px;cursor:pointer;border:1px solid #000}
+#clock{margin-left:auto;padding-right:10px}
+
+#startMenu{
+  position:fixed;bottom:40px;left:5px;background:#c0c0c0;
+  border:2px solid #000;display:none;flex-direction:column;width:200px;
+}
+.menuItem{padding:8px;cursor:pointer}
+.menuItem:hover{background:#999}
+
+.window{
+  position:absolute;width:340px;height:260px;
+  background:white;border:2px solid #000;
+  display:none;flex-direction:column;
+}
+.titlebar{
+  background:#000080;color:white;padding:4px;display:flex;justify-content:space-between;cursor:move;
+}
+.content{flex:1;overflow:auto;background:white}
+.btns span{margin-left:5px;cursor:pointer}
+textarea{width:100%;height:100%;border:none;resize:none;outline:none}
+canvas{background:white}
+
+#paintTools{background:#ddd;padding:3px;font-size:12px}
+</style>
+</head>
+<body>
+
+<div id="boot">
+<h1>Limons 260 başlıyor...</h1>
+<div id="bootBar"><div id="bootFill"></div></div>
+</div>
+
+<div id="shutdownScreen">
+<h1>Kapalı</h1>
+<button id="powerOnBtn" onclick="powerOn()">Aç</button>
+</div>
+
+<div id="desktop">
+
+<div id="startMenu">
+<div class="menuItem" onclick="openApp('notepad')">Notepad</div>
+<div class="menuItem" onclick="openApp('paint')">Paint</div>
+<div class="menuItem" onclick="openApp('snake')">Snake</div>
+<div class="menuItem" onclick="openApp('explorer')">Bu Bilgisayar</div>
+<div class="menuItem" onclick="openApp('settings')">Ayarlar</div>
+<div class="menuItem" onclick="openApp('browser')">Google</div>
+<div class="menuItem" onclick="shutdown()">Shutdown</div>
+</div>
+
+<div id="taskbar">
+<div id="startBtn" onclick="toggleStart()">Start</div>
+<div id="clock"></div>
+</div>
+
+<div id="notepad" class="window">
+<div class="titlebar">Notepad <div class="btns"><span onclick="closeW('notepad')">X</span></div></div>
+<div class="content"><textarea></textarea></div>
+</div>
+
+<div id="paint" class="window">
+<div class="titlebar">Paint <div class="btns"><span onclick="closeW('paint')">X</span></div></div>
+<div class="content">
+<div id="paintTools">
+<button onclick="tool='pen'">Kalem</button>
+<button onclick="tool='erase'">Silgi</button>
+</div>
+<canvas id="paintCanvas" width="320" height="220"></canvas>
+</div>
+</div>
+
+<div id="snake" class="window">
+<div class="titlebar">Snake <div class="btns"><span onclick="closeW('snake')">X</span></div></div>
+<div class="content"><canvas id="snakeCanvas" width="320" height="220"></canvas></div>
+</div>
+
+<div id="explorer" class="window">
+<div class="titlebar">Bu Bilgisayar <div class="btns"><span onclick="closeW('explorer')">X</span></div></div>
+<div class="content"><p>C:/ drive</p><p>dosya1.txt</p></div>
+</div>
+
+<div id="settings" class="window">
+<div class="titlebar">Ayarlar <div class="btns"><span onclick="closeW('settings')">X</span></div></div>
+<div class="content"><p>Limons 260 settings</p></div>
+</div>
+
+<div id="browser" class="window">
+<div class="titlebar">Google <div class="btns"><span onclick="closeW('browser')">X</span></div></div>
+<div class="content">
+<iframe src="https://www.google.com" style="width:100%;height:100%;border:none"></iframe>
+</div>
+</div>
+
+</div>
+
+<script>
+let boot=document.getElementById('boot');
+let fill=document.getElementById('bootFill');
+let desktop=document.getElementById('desktop');
+let startMenu=document.getElementById('startMenu');
+let shutdownScreen=document.getElementById('shutdownScreen');
+
+let progress=0;
+let bootInterval;
+
+function startBoot(){
+  progress=0;
+  fill.style.width='0%';
+  boot.style.display='flex';
+  desktop.style.display='none';
+  shutdownScreen.style.display='none';
+
+  clearInterval(bootInterval);
+  bootInterval=setInterval(()=>{
+    progress+=2;
+    fill.style.width=progress+'%';
+    if(progress>=100){
+      clearInterval(bootInterval);
+      boot.style.display='none';
+      desktop.style.display='block';
+    }
+  },30);
+}
+
+startBoot();
+
+function toggleStart(){startMenu.style.display=startMenu.style.display==='flex'?'none':'flex';}
+function openApp(id){document.getElementById(id).style.display='flex';startMenu.style.display='none';}
+
+function shutdown(){
+  startMenu.style.display='none';
+  desktop.style.display='none';
+  boot.style.display='none';
+  shutdownScreen.style.display='flex';
+  clearInterval(bootInterval);
+}
+
+function powerOn(){startBoot();}
+function closeW(id){document.getElementById(id).style.display='none';}
+
+setInterval(()=>{
+let d=new Date();
+document.getElementById('clock').innerText=
+ d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0');
+},1000);
+
+let tool='pen';
+const pc=document.getElementById('paintCanvas');
+const ctx=pc.getContext('2d');
+let draw=false;
+pc.addEventListener('mousedown',()=>draw=true);
+pc.addEventListener('mouseup',()=>draw=false);
+pc.addEventListener('mousemove',e=>{
+if(!draw)return;
+if(tool==='pen'){ctx.fillStyle='black';ctx.fillRect(e.offsetX,e.offsetY,2,2)}
+else{ctx.clearRect(e.offsetX,e.offsetY,8,8)}
+});
+
+const sc=document.getElementById('snakeCanvas');
+const sctx=sc.getContext('2d');
+
+let snake=[{x:10,y:10}];
+let dir='right';
+let food={x:15,y:10};
+
+function snakeDraw(){
+  sctx.fillStyle='white';
+  sctx.fillRect(0,0,320,220);
+
+  sctx.fillStyle='red';
+  sctx.fillRect(food.x*10,food.y*10,10,10);
+
+  snake.forEach((p,i)=>{
+    sctx.fillStyle=i===0?'darkgreen':'green';
+    sctx.fillRect(p.x*10,p.y*10,10,10);
+  });
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowUp')dir='up';
+  if(e.key==='ArrowDown')dir='down';
+  if(e.key==='ArrowLeft')dir='left';
+  if(e.key==='ArrowRight')dir='right';
+});
+
+function game(){
+  let h={...snake[0]};
+
+  if(dir==='right')h.x++;
+  if(dir==='left')h.x--;
+  if(dir==='up')h.y--;
+  if(dir==='down')h.y++;
+
+  if(h.x<0||h.y<0||h.x>31||h.y>21){
+    snake=[{x:10,y:10}];
+    dir='right';
+  }
+
+  snake.unshift(h);
+
+  if(h.x===food.x&&h.y===food.y){
+    food={x:Math.floor(Math.random()*30),y:Math.floor(Math.random()*20)};
+  }else{
+    snake.pop();
+  }
+
+  snakeDraw();
+}
+
+setInterval(game,120);
+snakeDraw();
+</script>
+
+</body>
+</html>
